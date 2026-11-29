@@ -2,12 +2,10 @@ cask "agentty-nightly" do
   version :latest
   sha256 :no_check
 
-  repo = "anhoder/agentty"
-  release = JSON.parse(`curl -fsSL https://api.github.com/repos/#{repo}/releases/tags/nightly`)
-  dmg = release.fetch("assets").find { |a| a["name"].end_with?(".dmg") }&.fetch("name")
-  raise "No DMG asset found in the agentty nightly release" if dmg.nil?
-
-  url "https://github.com/#{repo}/releases/download/nightly/#{dmg}"
+  # The stable asset name is reused by every nightly build. The sha256 query
+  # parameter is updated by CI to bust Homebrew's download cache, so an
+  # upgrade always fetches the current nightly instead of a cached DMG.
+  url "https://github.com/anhoder/agentty/releases/download/nightly/kitty-nightly.dmg?sha256=1d6c9f5449ee7fd8790e2c1dd2361ee22500c5b291c55ffcac04fd11e226d4fb"
   name "Agentty Nightly"
   desc "Nightly build of the agentty terminal emulator (kitty fork)"
   homepage "https://github.com/anhoder/agentty"
@@ -31,8 +29,10 @@ cask "agentty-nightly" do
   ]
 
   caveats <<~EOS
-    Agentty Nightly tracks the nightly build; upgrade with:
-      brew upgrade --cask agentty-nightly
+    Agentty Nightly tracks the nightly build. Run:
+      brew update && brew upgrade --cask agentty-nightly
+    or force a fresh download with:
+      brew reinstall --cask agentty-nightly
     The build is unsigned and not notarized, and the cask removes the
     quarantine attribute. It installs kitty.app and conflicts with the stable
     agentty cask.
