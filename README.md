@@ -5,8 +5,9 @@
 `brew install anhoder/repo/display-steward`
 `brew install anhoder/repo/neovim-nightly`
 `brew install --cask anhoder/repo/agentty`
+`brew install --cask anhoder/repo/agentty-nightly`
 
-Or `brew tap anhoder/repo` and then `brew install display-steward` / `brew install neovim-nightly` / `brew install --cask agentty`.
+Or `brew tap anhoder/repo` and then `brew install display-steward` / `brew install neovim-nightly` / `brew install --cask agentty` / `brew install --cask agentty-nightly`.
 
 ## Documentation
 
