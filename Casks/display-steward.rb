@@ -18,34 +18,40 @@ cask "display-steward" do
 
   # Mirror the project's install.sh: register the LaunchAgent so the app
   # starts at login and stays alive, with logs under ~/Library/Logs.
-  postflight do
-    label = "com.anhoder.display-steward"
-    home = Dir.home
-    agent_path = "#{home}/Library/LaunchAgents/#{label}.plist"
-    app_path = "#{appdir}/Display Steward.app/Contents/MacOS/DisplaySteward"
-    log_dir = "#{home}/Library/Logs"
+  postflight_steps do
+    mkdir_p "Library/LaunchAgents", base: :home
+    mkdir_p "Library/Logs", base: :home
 
-    FileUtils.mkdir_p "#{home}/Library/LaunchAgents"
-    FileUtils.mkdir_p log_dir
     # Homebrew applies the quarantine attribute to every cask download (no DSL
     # opt-out in this version), which would make Gatekeeper block manual
     # launches of the ad-hoc-signed app. Strip it so Finder launches work.
-    system "xattr", "-dr", "com.apple.quarantine", "#{appdir}/Display Steward.app"
+    run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{appdir}}/Display Steward.app"]
+
     # v1.1.1 release artifacts lost the executable bit in the GitHub Actions
     # artifact round-trip (actions/upload-artifact does not preserve Unix
     # modes); the CI fix lands in the next release. Restore it so the
     # LaunchAgent can exec the app. No-op once the artifact is fixed.
-    FileUtils.chmod 0755, app_path
-    File.write agent_path, <<~PLIST
+    set_permissions "Display Steward.app/Contents/MacOS/DisplaySteward", "0755",
+                    base: :appdir, recursive: false
+
+    # launchd refuses to bootstrap a LaunchAgent from a sandboxed process, so
+    # render the plist and run the launchctl calls from the unsandboxed parent.
+    # `:if_needed` selects that execution path without prompting for sudo.
+    run "/bin/sh", args: ["-c", <<~SH], sudo: :if_needed
+      label=com.anhoder.display-steward
+      uid=$(id -u)
+      plist="$HOME/Library/LaunchAgents/$label.plist"
+      /bin/launchctl bootout "gui/$uid/$label" 2>/dev/null || true
+      cat > "$plist" <<PLIST
       <?xml version="1.0" encoding="UTF-8"?>
       <!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
       <plist version="1.0">
       <dict>
           <key>Label</key>
-          <string>#{label}</string>
+          <string>$label</string>
           <key>ProgramArguments</key>
           <array>
-              <string>#{app_path}</string>
+              <string>{{appdir}}/Display Steward.app/Contents/MacOS/DisplaySteward</string>
           </array>
           <key>RunAtLoad</key>
           <true/>
@@ -59,15 +65,15 @@ cask "display-steward" do
           <key>ProcessType</key>
           <string>Interactive</string>
           <key>StandardOutPath</key>
-          <string>#{log_dir}/#{label}.log</string>
+          <string>$HOME/Library/Logs/$label.log</string>
           <key>StandardErrorPath</key>
-          <string>#{log_dir}/#{label}.error.log</string>
+          <string>$HOME/Library/Logs/$label.error.log</string>
       </dict>
       </plist>
-    PLIST
-
-    system "launchctl", "bootout", "gui/#{Process.uid}/#{label}"
-    system "launchctl", "bootstrap", "gui/#{Process.uid}", agent_path
+      PLIST
+      /bin/launchctl bootstrap "gui/$uid" "$plist" ||
+        echo "Warning: could not start $label now; it will start at next login." >&2
+    SH
   end
 
   uninstall launchctl: "com.anhoder.display-steward",

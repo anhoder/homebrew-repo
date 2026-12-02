@@ -8,8 +8,7 @@ cask "claude-code-latest" do
   version :latest
   sha256 :no_check
 
-  url "#{gcs}/#{resolved}/#{os}-#{arch}/claude",
-      verified: "storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/"
+  url "#{gcs}/#{resolved}/#{os}-#{arch}/claude"
   name "Claude Code"
   desc "Terminal-based AI coding assistant"
   homepage "https://www.anthropic.com/claude-code"

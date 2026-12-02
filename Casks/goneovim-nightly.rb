@@ -17,10 +17,10 @@ cask "goneovim-nightly" do
   shimscript = "#{staged_path}/goneovim.wrapper.sh"
   binary shimscript, target: "goneovim"
 
-  preflight do
-    File.write shimscript, <<~EOS
+  preflight_steps do
+    write_file "goneovim.wrapper.sh", <<~EOS
       #!/bin/sh
-      exec '#{appdir}/goneovim.app/Contents/MacOS/goneovim' "$@"
+      exec '{{appdir}}/goneovim.app/Contents/MacOS/goneovim' "$@"
     EOS
   end
 
