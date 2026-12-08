@@ -1,8 +1,8 @@
 cask "agentty" do
-  version "0.51.0.3"
-  sha256 "d8576dd345a5964852ba05b124cdd85f3329fb642407d2ec6970ec3998bd135d"
+  version "0.51.0.4"
+  sha256 "d8862e466b238e75b72ca03e956359053752dfd0a151f5afa7a12548cf45c257"
 
-  url "https://github.com/anhoder/agentty/releases/download/v0.51.0-agentty.3/kitty-#{version}.dmg"
+  url "https://github.com/anhoder/agentty/releases/download/v0.51.0-agentty.4/kitty-#{version}.dmg"
   name "Agentty"
   desc "GPU-based terminal emulator (agentty fork of kitty)"
   homepage "https://github.com/anhoder/agentty"
