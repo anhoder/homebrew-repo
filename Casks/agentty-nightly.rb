@@ -5,7 +5,7 @@ cask "agentty-nightly" do
   # The stable asset name is reused by every nightly build. The sha256 query
   # parameter is updated by CI to bust Homebrew's download cache, so an
   # upgrade always fetches the current nightly instead of a cached DMG.
-  url "https://github.com/anhoder/agentty/releases/download/nightly/kitty-nightly.dmg?sha256=9a65288a517ef856d64404dec5186d5e41f8335a4b235bcd6f8e90cbab33d548"
+  url "https://github.com/anhoder/agentty/releases/download/nightly/kitty-nightly.dmg?sha256=c35261860af35c0e24940a8cc5b794776a600c478893f13cbf5fb64d02a25ae1"
   name "Agentty Nightly"
   desc "Nightly build of the agentty terminal emulator (kitty fork)"
   homepage "https://github.com/anhoder/agentty"
